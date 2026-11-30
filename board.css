@@ -18,8 +18,8 @@
   --signal-fill-hi: #FFD24D;
   --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
   --signal-ink: #141414;
-  --warn: #FF7A1A;
-  --alert: #FF5A4F;
+  --warn: #FF6A00;
+  --alert: #FF3B30;
   --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
   --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -44,8 +44,8 @@
   --signal-fill: #FFC20E;
   --signal-fill-hi: #FFD24D;
   --signal-ink: #141414;
-  --warn: #B85000;
-  --alert: #C62828;
+  --warn: #E65C00;
+  --alert: #E8231A;
   --shadow: 0 14px 32px rgba(20, 20, 20, 0.10);
   color-scheme: light;
 }
