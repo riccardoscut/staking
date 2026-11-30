@@ -326,7 +326,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
   // Change what one board cell shows: any of label, href (null = plain label, not a link),
-  // value, date (ISO, for date values), signal (yellow tiles), meta (line under the value).
+  // value, date (ISO, for date values), signal (yellow tiles) or tone, meta (line under the value).
   // Text only: values from the blockchain are never inserted as HTML.
   function setCell (name, o) {
     const cell = board && board.querySelector(`[data-cell="${name}"]`);
@@ -350,7 +350,11 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       splitFlaps(flaps);
     }
-    if ("signal" in o) flaps.classList.toggle("flaps--signal", Boolean(o.signal));
+    // tone: "signal" (yellow), "warn" (orange: inactive), "alert" (red: retired) or none
+    if ("signal" in o || "tone" in o) {
+      const tone = o.tone !== undefined ? o.tone : (o.signal ? "signal" : "");
+      ["signal", "warn", "alert"].forEach(t => flaps.classList.toggle("flaps--" + t, t === tone));
+    }
     if ("meta" in o) {
       let meta = cell.querySelector(".board__meta:not(.ticker__tools)");
       if (!meta) { meta = document.createElement("p"); meta.className = "board__meta"; cell.appendChild(meta); }

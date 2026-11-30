@@ -191,7 +191,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const lastMeta = kesNewer ? `New KES certificate #${kesBlock.op_cert_counter}, first block` : "Pool certificate, on-chain";
 
     B.setCell("ticker", { href: null, value: ticker ? `[${ticker}]` : "—" });
-    B.setCell("status", { href: null, value: statusText, signal: statusText === "In service", meta: statusMeta });
+    // Status colours: yellow while the pool works (In service, Retiring), orange when it is
+    // surely inactive, red once retired (owner decision 2026-11-30)
+    const tone = statusText === "Inactive" ? "warn" : status === "retired" ? "alert" : STATUS[status] ? "signal" : "";
+    B.setCell("status", { href: null, value: statusText, tone, meta: statusMeta });
     B.setCell("since", first
       ? { href: null, label: "On Mainnet since", value: boardDate(isoDay(first.block_time)), date: isoDay(first.block_time), meta: `Registered, active from epoch ${first.active_epoch_no}` }
       : { href: null, label: "On Mainnet since", value: "—", meta: "" });
