@@ -60,6 +60,15 @@ document.addEventListener("DOMContentLoaded", function () {
   const isoDay = sec => new Date(sec * 1000).toISOString().slice(0, 10);
   const boardDate = iso => iso.split("-").reverse().join(".");
   const STATUS = { registered: "In service", retiring: "Retiring", retired: "Retired" };
+  // KES keys live 62 periods of 129,600 s (about 93 days) from the start of their certificate.
+  // The keys that signed a pool's last block started no later than that block, so they are
+  // expired for sure 93 days after it. (The certificate number cannot date a rotation: many
+  // operators renew the keys keeping the same number, which is invisible on-chain.) A pool expects
+  // 21,600 blocks per epoch (432,000 slots x 0.05) times its share of the active stake (sigma).
+  const KES_LIFE = 62 * 129600;
+  const EPOCH = 432000;
+  const BLOCKS_PER_EPOCH = 21600;
+  const SURE = 7; // expected blocks missed: the chance of zero by bad luck is under 0.1%
   const ORDER = { registered: 0, retiring: 1, retired: 2 };
 
   // ---------- state ----------
@@ -150,25 +159,46 @@ document.addEventListener("DOMContentLoaded", function () {
     B.refresh();
   }
 
-  function showPool (info, updates) {
+  function showPool (info, updates, lastBlock, kesBlock) {
     const meta = info.meta_json || {};
     const ticker = meta.ticker || (group && group.ticker) || "";
     const status = info.pool_status;
+    const now = Date.now() / 1000;
+    let statusText = STATUS[status] || NA;
     let statusMeta = "Registered on Cardano Mainnet";
+    if (status === "registered") {
+      if (!lastBlock) {
+        statusMeta = "No blocks minted yet";
+      } else {
+        statusMeta = `Last block ${boardDate(isoDay(lastBlock.block_time))}`;
+        // Inactive only when we are sure: the keys of the last block have expired and since
+        // then the pool has missed so many expected blocks that it cannot be bad luck (keys
+        // renewed without a block since are invisible on-chain, so we stay silent then)
+        const expiredBy = lastBlock.block_time + KES_LIFE;
+        const missed = info.sigma ? ((now - expiredBy) / EPOCH) * BLOCKS_PER_EPOCH * info.sigma : 0;
+        if (now > expiredBy && missed >= SURE) {
+          statusText = "Inactive";
+          statusMeta = `Old KES keys, not renewed: the keys of its last block (${boardDate(isoDay(lastBlock.block_time))}) expired by ${boardDate(isoDay(expiredBy))} and no block since. This pool earns no rewards.`;
+        }
+      }
+    }
     if (status === "retiring") statusMeta = `Retires at the start of epoch ${info.retiring_epoch}`;
     if (status === "retired") statusMeta = info.retiring_epoch ? `Retired in epoch ${info.retiring_epoch}` : "No longer producing blocks";
     const first = updates[0];
-    const last = updates[updates.length - 1];
+    const lastCert = updates[updates.length - 1];
+    const kesNewer = kesBlock && (!lastCert || kesBlock.block_time > lastCert.block_time);
+    const last = kesNewer ? kesBlock : lastCert;
+    const lastMeta = kesNewer ? `New KES certificate #${kesBlock.op_cert_counter}, first block` : "Pool certificate, on-chain";
 
     B.setCell("ticker", { href: null, value: ticker ? `[${ticker}]` : "—" });
-    B.setCell("status", { href: null, value: STATUS[status] || NA, signal: status === "registered", meta: statusMeta });
+    B.setCell("status", { href: null, value: statusText, signal: statusText === "In service", meta: statusMeta });
     B.setCell("since", first
       ? { href: null, label: "On Mainnet since", value: boardDate(isoDay(first.block_time)), date: isoDay(first.block_time), meta: `Registered, active from epoch ${first.active_epoch_no}` }
       : { href: null, label: "On Mainnet since", value: "—", meta: "" });
     B.setCell("margin", { href: null, value: fmtMargin(info.margin), signal: info.margin != null });
     B.setCell("cost", { href: null, value: fmtExactAda(toAda(info.fixed_cost)), meta: "Per epoch" });
     B.setCell("latest", last
-      ? { href: null, label: "Latest pool update", value: boardDate(isoDay(last.block_time)), date: isoDay(last.block_time), meta: "Pool certificate, on-chain" }
+      ? { href: null, label: "Latest pool update", value: boardDate(isoDay(last.block_time)), date: isoDay(last.block_time), meta: lastMeta }
       : { href: null, label: "Latest pool update", value: "—", meta: "" });
     liveRow(info);
     setPool(info.pool_id_bech32, info.pool_id_hex, ticker ? `[${ticker}]` : "");
@@ -239,17 +269,29 @@ document.addEventListener("DOMContentLoaded", function () {
     if (id === SIGN_ID && !group) { goHome(); return; }
     const mine = ++request;
     setTools({ text: "Looking up the blockchain…" });
+    const pid = encodeURIComponent(id);
+    const blockFields = "select=block_time,epoch_no,op_cert_counter,block_height";
+    let lastBlock, kesBlock;
     Promise.all([
       api("pool_info", { _pool_bech32_ids: [id] }),
-      api(`pool_updates?_pool_bech32=${encodeURIComponent(id)}&select=block_time,active_epoch_no&order=block_time.asc`)
-    ]).then(([info, updates]) => {
+      api(`pool_updates?_pool_bech32=${pid}&select=block_time,active_epoch_no&order=block_time.asc`),
+      api(`blocks?pool=eq.${pid}&order=block_height.desc&limit=1&${blockFields}`)
+    ]).then(([info, updates, last]) => {
+      lastBlock = last[0] || null;
+      // the first block signed with the current KES certificate number (a renewal that kept
+      // the same number does not show)
+      const kes = lastBlock && lastBlock.op_cert_counter != null
+        ? api(`blocks?pool=eq.${pid}&op_cert_counter=eq.${lastBlock.op_cert_counter}&order=block_height.asc&limit=1&${blockFields}`).then(r => r[0] || null, () => null)
+        : Promise.resolve(null);
+      return kes.then(k => { kesBlock = k; return [info, updates]; });
+    }).then(([info, updates]) => {
       if (mine !== request) return;
       if (!info.length) throw new Error("no pool");
       if (id === SIGN_ID) { // [SIGN] reached while stepping through a shared ticker
         const g = group; showSign(); group = g;
         setTools({ next: true, home: false });
       } else {
-        showPool(info[0], updates || []);
+        showPool(info[0], updates || [], lastBlock, kesBlock);
       }
       B.refresh();
     }).catch(() => {

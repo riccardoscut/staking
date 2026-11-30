@@ -106,6 +106,7 @@ Let's make it right, delegate to [SIGN].`
   // date format: "YYYY-MM-DD". text accepts markdown, e.g. [link](https://...).
   "updates": [
     {"date": "2026-11-22", "type": "Team", "title": "Claudio joins the Signature team", "text": "Claudio (AI Systems & Digital Innovation, Rome-based) joins the Signature Staking team."},
+    {"date": "2026-10-16", "type": "KES", "title": "KES keys rotated", "text": "New KES keys valid from 16 Oct 2026 to 17 Jan 2027 (node data). The new operational certificate shows on-chain with the pool's next block."},
     {"date": "2026-07-24", "type": "KES", "title": "KES keys rotated · operational certificate #28", "text": "Verified on-chain: first block signed with the new keys on 24 Jul 2026 (epoch 645)."},
     {"date": "2026-05-29", "type": "KES", "title": "KES keys rotated · operational certificate #27", "text": "Verified on-chain: first block signed with the new keys on 29 May 2026 (epoch 633)."},
     {"date": "2026-02-23", "type": "KES", "title": "KES keys rotated · operational certificate #26", "text": "Verified on-chain: first block signed with the new keys on 23 Feb 2026 (epoch 614)."},
