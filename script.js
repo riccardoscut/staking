@@ -349,6 +349,7 @@ document.addEventListener("DOMContentLoaded", function () {
         flaps.textContent = o.value;
       }
       splitFlaps(flaps);
+      if (window.signBoard) window.signBoard.fit();
     }
     // tone: "signal" (yellow), "warn" (orange: inactive), "alert" (red: retired) or none
     if ("signal" in o || "tone" in o) {
@@ -417,7 +418,35 @@ document.addEventListener("DOMContentLoaded", function () {
   };
   // a quick spin of one tile (lookup.js: a typed letter drops into its tile)
   const spin = tile => { if (!reduceMotion) spinTile(tile, 4 + Math.floor(Math.random() * 4), 38, 12); };
-  window.signBoard = { setCell, refresh: refreshBoard, spin, initialCells, reduceMotion };
+  // Phones: tiles are big, and only a value that would wrap or overflow its cell gets
+  // smaller, just enough to fit on one line (down to 70%); if even that is not enough it
+  // keeps the big size and wraps between words, never inside a word.
+  const phone = window.matchMedia("(max-width: 640px)");
+  function fitFlaps () {
+    if (!board) return;
+    board.querySelectorAll("[data-flap]").forEach(el => { el.style.fontSize = ""; });
+    if (!phone.matches) return;
+    board.querySelectorAll("[data-flap]").forEach(el => {
+      const cell = el.closest(".board__cell");
+      const base = parseFloat(getComputedStyle(el).fontSize);
+      const tiles = () => [...el.querySelectorAll(".flap")];
+      const oneLine = () => { const t = tiles(); return !t.length || t[t.length - 1].offsetTop === t[0].offsetTop; };
+      const fitsCell = () => el.scrollWidth <= cell.clientWidth + 1 && [...el.querySelectorAll(".flap-word")].every(w => w.offsetWidth <= cell.clientWidth + 1);
+      if (oneLine() && fitsCell()) return;
+      let size = base;
+      while (size > base * 0.7 && !(oneLine() && fitsCell())) { size -= 0.5; el.style.fontSize = size + "px"; }
+      if (oneLine() && fitsCell()) return;
+      // cannot fit on one line: big tiles, wrapped between words; shrink only a word too wide
+      size = base; el.style.fontSize = "";
+      while (size > 11 && !fitsCell()) { size -= 0.5; el.style.fontSize = size + "px"; }
+    });
+  }
+  let fitQueued = false;
+  const queueFit = () => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitFlaps(); }); };
+  window.addEventListener("resize", queueFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
+  queueFit();
+  window.signBoard = { setCell, refresh: refreshBoard, spin, initialCells, reduceMotion, fit: queueFit };
   // one listener for the whole board, so tiles created later (lookup.js) spin too
   if (board && !reduceMotion) {
     board.addEventListener("click", e => {
