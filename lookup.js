@@ -304,7 +304,17 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  // every lookup is counted in GoatCounter (no cookies, no personal data) as an event
+  // "ticker/BLOOM": Riccardo reads the list on staking.goatcounter.com
+  function countLookup (ticker) {
+    const gc = window.goatcounter;
+    if (gc && typeof gc.count === "function") {
+      try { gc.count({ path: "ticker/" + ticker, title: "Ticker lookup: " + ticker, event: true }); } catch (e) {}
+    }
+  }
+
   function search (ticker) {
+    countLookup(ticker);
     const mine = ++request;
     B.setCell("ticker", { value: `[${ticker}]` });
     setTools({ text: "Looking up the blockchain…" });
