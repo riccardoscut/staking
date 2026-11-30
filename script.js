@@ -300,7 +300,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const label = cell.querySelector(".board__label");
     const flaps = cell.querySelector("[data-flap]");
     const time = flaps.querySelector("time");
-    const meta = cell.querySelector(".board__meta");
+    const meta = cell.querySelector(".board__meta:not(.ticker__tools)");
     return {
       label: label.textContent,
       href: label.getAttribute("href"),
@@ -352,11 +352,49 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     if ("signal" in o) flaps.classList.toggle("flaps--signal", Boolean(o.signal));
     if ("meta" in o) {
-      let meta = cell.querySelector(".board__meta");
+      let meta = cell.querySelector(".board__meta:not(.ticker__tools)");
       if (!meta) { meta = document.createElement("p"); meta.className = "board__meta"; cell.appendChild(meta); }
       meta.textContent = o.meta || "";
       meta.hidden = !o.meta;
+      syncInfo(cell);
     }
+  }
+
+  // The board stays clean: the line under a value opens with a small "i" beside its label
+  // (the line under the ticker holds controls and always shows). Without JS all lines show.
+  const INFO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>';
+  function syncInfo (cell) {
+    const btn = cell.querySelector(".board__info");
+    const meta = cell.querySelector(".board__meta:not(.ticker__tools)");
+    if (!btn) return;
+    const has = Boolean(meta && !meta.hidden && meta.textContent.trim());
+    btn.hidden = !has;
+    if (meta && !meta.id) meta.id = "board-info-" + cell.dataset.cell;
+    if (meta) btn.setAttribute("aria-controls", meta.id);
+  }
+  if (board) {
+    board.classList.add("board--info");
+    board.querySelectorAll("[data-cell]").forEach(cell => {
+      if (cell.dataset.cell === "ticker") return;
+      const label = cell.querySelector(".board__label");
+      const top = document.createElement("span");
+      top.className = "board__top";
+      label.before(top);
+      top.appendChild(label);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "board__info";
+      btn.innerHTML = INFO_ICON;
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-label", "More about " + label.textContent);
+      btn.addEventListener("click", () => {
+        const open = !cell.classList.contains("is-info-open");
+        cell.classList.toggle("is-info-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+      });
+      top.appendChild(btn);
+      syncInfo(cell);
+    });
   }
 
   // Single tiles: hovering only lights a faint halo that fades out slowly (sweeping the

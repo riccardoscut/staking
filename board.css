@@ -143,6 +143,15 @@ section[id], #main { scroll-margin-top: 3.75rem; }
 /* board labels are links to the section that explains the value; the tiles stay a toy */
 a.board__label { width: fit-content; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink-3) 50%, transparent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 a.board__label:hover { color: var(--signal); text-decoration-color: var(--signal); }
+/* "i" beside a label opens the line under the value (script.js); the board stays clean */
+.board__top { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem; }
+.board__top .board__label { margin-bottom: 0; }
+.board__info { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; margin: -0.3rem 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: pointer; transition: color 0.2s var(--ease-out), background-color 0.2s var(--ease-out); }
+.board__info[hidden] { display: none; }
+.board__info svg { width: 1rem; height: 1rem; }
+.board__info:hover, .board__info[aria-expanded="true"] { color: var(--signal); }
+:root[data-theme="light"] .board__info:hover, :root[data-theme="light"] .board__info[aria-expanded="true"] { color: var(--signal-ink); background: var(--signal-fill); }
+.board--info .board__cell:not(.is-info-open) > .board__meta:not(.ticker__tools) { display: none; }
 /* while the board shows another pool its labels are plain text (no href) */
 a.board__label:not([href]) { text-decoration: none; cursor: default; }
 a.board__label:not([href]):hover { color: var(--ink-3); }
@@ -320,6 +329,7 @@ h3 { font-family: var(--cond); font-weight: 700; font-size: 1.625rem; line-heigh
   .ticker__tools { width: 0; min-width: 100%; max-width: none; }
   .board__head { font-size: 0.9375rem; }
   .board__label { font-size: 0.8125rem; margin-bottom: 0.3rem; }
+  .board__top { margin-bottom: 0.3rem; }
   .flaps, .flaps--md { font-size: min(1.2rem, 4.9vw); gap: 0.15rem 0.3em; }
   .flap-word { gap: 0.15rem; }
   .board__meta { font-size: 0.875rem; }
