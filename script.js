@@ -177,6 +177,7 @@ document.addEventListener("DOMContentLoaded", function () {
       e.preventDefault();
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
       window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+      document.dispatchEvent(new CustomEvent("sign:home")); // lookup.js puts [SIGN] back on the board
       refreshBoard();
       if (isLocked()) return;
       if (reduceMotion || !brandMark) { switchTheme(); return; }
@@ -215,14 +216,17 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // Copy pool ID buttons (stay hidden without JS or clipboard access)
-  document.querySelectorAll("[data-copy-target]").forEach(button => {
-    const target = document.getElementById(button.dataset.copyTarget);
-    if (!target || !navigator.clipboard) return;
+  // data-copy-value copies a fixed text ([SIGN]'s pool ID in the intro, whatever the board
+  // shows); data-copy-target copies the current text of an element (the board's pool ID)
+  document.querySelectorAll("[data-copy-target], [data-copy-value]").forEach(button => {
+    const target = button.dataset.copyTarget && document.getElementById(button.dataset.copyTarget);
+    const text = () => button.dataset.copyValue || (target ? target.textContent.trim() : "");
+    if (!text() || !navigator.clipboard) return;
     const label = button.textContent;
     let timer;
     button.hidden = false;
     button.addEventListener("click", () => {
-      navigator.clipboard.writeText(target.textContent.trim()).then(() => {
+      navigator.clipboard.writeText(text()).then(() => {
         button.textContent = "Copied";
         button.dataset.state = "done";
       }, () => {
@@ -264,6 +268,7 @@ document.addEventListener("DOMContentLoaded", function () {
       host.appendChild(group);
     });
     el.classList.add("is-split");
+    if (el.closest("#board")) tiles.forEach(t => t.classList.add("flap--toy"));
     return tiles;
   }
   // A board refresh: every word stops at its own random moment, every tile turns a
@@ -287,24 +292,73 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }, delay);
   }
-  // Board cells (ticker, status, dates, margin, cost): on every refresh each tile
-  // settles at its own random moment, in no particular order.
-  const boardCells = [];
-  document.querySelectorAll("#board [data-flap]").forEach(el => {
-    splitFlaps(el);
-    boardCells.push([...el.querySelectorAll(".flap")]);
-  });
+  // Board cells: [SIGN]'s values as written in the HTML are kept, so lookup.js can put
+  // them back after showing another pool. On every refresh each tile settles at its own
+  // random moment, in no particular order.
+  const board = document.getElementById("board");
+  const readCell = cell => {
+    const label = cell.querySelector(".board__label");
+    const flaps = cell.querySelector("[data-flap]");
+    const time = flaps.querySelector("time");
+    const meta = cell.querySelector(".board__meta");
+    return {
+      label: label.textContent,
+      href: label.getAttribute("href"),
+      value: (time || flaps).textContent.trim(),
+      date: time ? time.getAttribute("datetime") : null,
+      signal: flaps.classList.contains("flaps--signal"),
+      meta: meta && !meta.hidden ? meta.textContent : ""
+    };
+  };
+  const initialCells = {};
+  if (board) board.querySelectorAll("[data-cell]").forEach(cell => { initialCells[cell.dataset.cell] = readCell(cell); });
+  document.querySelectorAll("#board [data-flap]").forEach(splitFlaps);
   document.querySelectorAll(".platform__no[data-flap]").forEach(splitFlaps);
   function refreshBoard () {
-    if (reduceMotion || !boardCells.length) return;
+    const tiles = board ? [...board.querySelectorAll(".flap")] : [];
+    if (reduceMotion || !tiles.length) return;
     const gen = ++boardGeneration;
     // every tile on the board runs on its own: they all start together and each one
     // stops after its own random number of turns, so the last tile can be any letter
-    boardCells.flat().forEach(tile => {
+    tiles.forEach(tile => {
       tile.dataset.gen = String(gen);
       flip(tile, Math.random() * 150, 5 + Math.floor(Math.random() * 24), gen);
     });
   }
+  // Change what one board cell shows: any of label, href (null = plain label, not a link),
+  // value, date (ISO, for date values), signal (yellow tiles), meta (line under the value).
+  // Text only: values from the blockchain are never inserted as HTML.
+  function setCell (name, o) {
+    const cell = board && board.querySelector(`[data-cell="${name}"]`);
+    if (!cell) return;
+    const label = cell.querySelector(".board__label");
+    const flaps = cell.querySelector("[data-flap]");
+    if ("label" in o) label.textContent = o.label;
+    if ("href" in o && label.tagName === "A") {
+      if (o.href) label.setAttribute("href", o.href); else label.removeAttribute("href");
+    }
+    if ("value" in o) {
+      flaps.classList.remove("is-split");
+      flaps.textContent = "";
+      if (o.date) {
+        const t = document.createElement("time");
+        t.setAttribute("datetime", o.date);
+        t.textContent = o.value;
+        flaps.appendChild(t);
+      } else {
+        flaps.textContent = o.value;
+      }
+      splitFlaps(flaps);
+    }
+    if ("signal" in o) flaps.classList.toggle("flaps--signal", Boolean(o.signal));
+    if ("meta" in o) {
+      let meta = cell.querySelector(".board__meta");
+      if (!meta) { meta = document.createElement("p"); meta.className = "board__meta"; cell.appendChild(meta); }
+      meta.textContent = o.meta || "";
+      meta.hidden = !o.meta;
+    }
+  }
+
   // Single tiles: hovering only lights a faint halo that fades out slowly (sweeping the
   // pointer leaves a stadium "wave", in CSS); clicking spins just that tile at a random
   // speed (fast, medium or slow) before it settles back on its own letter.
@@ -319,15 +373,19 @@ document.addEventListener("DOMContentLoaded", function () {
     tile.dataset.gen = gen;
     flip(tile, 0, turns, gen, min, spread);
   };
-  boardCells.flat().forEach(tile => {
-    tile.classList.add("flap--toy");
-    if (reduceMotion) return;
-    tile.addEventListener("click", () => {
+  // a quick spin of one tile (lookup.js: a typed letter drops into its tile)
+  const spin = tile => { if (!reduceMotion) spinTile(tile, 4 + Math.floor(Math.random() * 4), 38, 12); };
+  window.signBoard = { setCell, refresh: refreshBoard, spin, initialCells, reduceMotion };
+  // one listener for the whole board, so tiles created later (lookup.js) spin too
+  if (board && !reduceMotion) {
+    board.addEventListener("click", e => {
+      const tile = e.target.closest && e.target.closest(".flap--toy");
+      if (!tile) return;
       const speed = SPEEDS[Math.floor(Math.random() * SPEEDS.length)];
       const turns = speed.turns[0] + Math.floor(Math.random() * (speed.turns[1] - speed.turns[0] + 1));
       spinTile(tile, turns, speed.min, speed.spread);
     });
-  });
+  }
 
   // ?still shows the board already settled (screenshots, previews)
   const still = new URLSearchParams(location.search).has("still");

@@ -166,6 +166,11 @@ Let's make it right, delegate to [SIGN].`
       "answer": "SIGN currently has a **0% margin** and a fixed cost of **170 ADA per epoch**, the minimum allowed by the protocol. The fixed cost is shared by all delegators and is only deducted in epochs where the pool produces blocks."
     },
     {
+      "id": "faq-pools",
+      "question": "Aren't all stake pools the same?",
+      "answer": "Almost, and that is the point. Rewards come from the blocks a pool produces, and its chance to produce them grows with its stake, so healthy pools pay similar rewards for each ADA delegated. What sets them apart is on the board: the **fees** (margin and fixed cost, taken from the pool's rewards before they reach you), the **pledge** (the ADA the owners commit themselves: if they hold less than they promised, the pool earns no rewards), the **live stake** (a saturated pool pays less to everyone) and the **blocks minted**, the proof that the pool is really at work. Our board shows them for [SIGN]. And maybe not only for [SIGN]: look closely at the ticker."
+    },
+    {
       "question": "Are rewards the same every epoch?",
       "answer": "No. Rewards depend on how many blocks the pool produces, which is probabilistic: in some epochs a smaller pool may produce no blocks, in others more than expected, and over time the returns even out. You can estimate them with the official [Cardano rewards calculator](https://cardano.org/calculator/?calculator=delegator)."
     },

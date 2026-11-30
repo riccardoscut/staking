@@ -9,7 +9,7 @@
 //
 // It only rewrites what sits between the <!-- build:NAME --> and
 // <!-- /build:NAME --> markers in index.html (intro, steps, updates, team, faq)
-// and bumps the ?v= cache stamp of contents.js and script.js. Nothing else in
+// and bumps the ?v= cache stamp of contents.js, script.js and lookup.js. Nothing else in
 // index.html is touched. No dependencies: plain Node.js.
 
 const fs = require("fs");
@@ -92,9 +92,9 @@ for (const [name, render] of Object.entries(blocks)) {
   html = html.replace(re, () => `${pad}${match[2]}\n${body}\n${pad}${match[3]}`);
 }
 
-// new cache stamp so browsers fetch the fresh contents.js / script.js
+// new cache stamp so browsers fetch the fresh contents.js / script.js / lookup.js
 const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
-html = html.replace(/(contents\.js|script\.js)\?v=[0-9a-z]+/g, `$1?v=${stamp}`);
+html = html.replace(/(contents\.js|script\.js|lookup\.js)\?v=[0-9a-z]+/g, `$1?v=${stamp}`);
 
 fs.writeFileSync(indexPath, html);
 console.log(`index.html refreshed from contents.js (cache stamp ${stamp})`);

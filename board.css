@@ -143,6 +143,25 @@ section[id], #main { scroll-margin-top: 3.75rem; }
 /* board labels are links to the section that explains the value; the tiles stay a toy */
 a.board__label { width: fit-content; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink-3) 50%, transparent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 a.board__label:hover { color: var(--signal); text-decoration-color: var(--signal); }
+/* while the board shows another pool its labels are plain text (no href) */
+a.board__label:not([href]) { text-decoration: none; cursor: default; }
+a.board__label:not([href]):hover { color: var(--ink-3); }
+
+/* Ticker tiles are writable (lookup.js): an invisible input lies over them; typing drops
+   each letter into its tile and Enter flips the board to that pool. Hidden on purpose: no hint. */
+.ticker { position: relative; display: inline-flex; border-radius: 0.2rem; }
+.ticker__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; color: transparent; background: transparent; caret-color: transparent; cursor: text; }
+.ticker__input[hidden], .ticker__tools[hidden], .board__links[hidden], .board__meta[hidden] { display: none; }
+.ticker:focus-within { outline: 2px solid var(--signal); outline-offset: 4px; }
+:root[data-theme="light"] .ticker:focus-within { outline-color: var(--ink); }
+.flap--cursor { box-shadow: inset 0 -0.14em 0 var(--signal); animation: cursor-blink 1s steps(1) infinite; }
+@keyframes cursor-blink { 50% { box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .flap--cursor { animation: none; } }
+.ticker__tools { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.75rem; max-width: 16rem; }
+.ticker__btn { padding: 0.15rem 0; background: none; border: 0; font: inherit; color: var(--ink-2); cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink-3) 50%, transparent); text-underline-offset: 4px; transition: color 0.2s var(--ease-out), text-decoration-color 0.2s var(--ease-out); }
+.ticker__btn:hover { color: var(--signal); text-decoration-color: var(--signal); }
+:root[data-theme="light"] .ticker__btn:hover { color: var(--ink); text-decoration-color: var(--signal-fill); text-decoration-thickness: 3px; }
+.ticker__next { font-family: var(--cond); font-weight: 700; font-size: 1.0625rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
 
 /* split-flap tiles: static text is the source; script.js splits it into tiles */
 .flaps { display: inline-flex; flex-wrap: wrap; gap: 0.2rem 0.35em; font-family: var(--cond); font-weight: 800; font-size: clamp(1.6rem, 2.9vw, 2.5rem); line-height: 1; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--ink); }
@@ -295,6 +314,10 @@ h3 { font-family: var(--cond); font-weight: 700; font-size: 1.625rem; line-heigh
   .board { padding: 0.25rem 1.1rem 1rem; }
   /* phones: Ticker + Status and Margin + Fixed cost share a row; the two dates sit alone below */
   .board__row { grid-template-columns: auto minmax(0, 1fr); gap: 0.85rem 1.25rem; padding: 0.75rem 0; }
+  /* live row: Pledge and Live stake share the line in equal halves (long values wrap between words) */
+  .board__row--live { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* the line under the ticker wraps inside the ticker column instead of widening it */
+  .ticker__tools { width: 0; min-width: 100%; max-width: none; }
   .board__head { font-size: 0.9375rem; }
   .board__label { font-size: 0.8125rem; margin-bottom: 0.3rem; }
   .flaps, .flaps--md { font-size: min(1.2rem, 4.9vw); gap: 0.15rem 0.3em; }
