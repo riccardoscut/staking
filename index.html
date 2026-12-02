@@ -30,7 +30,7 @@
       /* apply the saved colour theme before the first paint (no flash) */
       try { var q = new URLSearchParams(location.search).get("theme"); document.documentElement.dataset.theme = (q || localStorage.getItem("sign-theme")) === "light" ? "light" : "dark"; } catch (e) {}
     </script>
-    <link rel="stylesheet" href="/board.css?v=12">
+    <link rel="stylesheet" href="/board.css?v=13">
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -96,9 +96,14 @@
                             <p>Delegate to SIGN and enjoy your rewards.</p>
                             <!-- /build:intro -->
                         </div>
-                        <div class="cta">
-                            <button type="button" class="btn btn--signal" data-copy-value="pool1h0prd5vcdv6uk7hglztdcqfp5czjqxdydxkxkdhg8rrk22mr4ym" aria-live="polite" hidden>Copy pool ID</button>
-                            <a class="btn btn--line" href="#how-to">How to delegate</a>
+                        <div class="delegate" id="delegate">
+                            <div class="cta">
+                                <a class="btn btn--signal" href="#how-to" data-delegate-start>Delegate to [SIGN]</a>
+                                <button type="button" class="btn btn--line" data-copy-value="pool1h0prd5vcdv6uk7hglztdcqfp5czjqxdydxkxkdhg8rrk22mr4ym" aria-live="polite" hidden>Copy pool ID</button>
+                            </div>
+                            <div class="delegate__wallets" role="group" aria-label="Choose your wallet" hidden></div>
+                            <p class="delegate__none" hidden>No Cardano wallet found in this browser. Copy the pool ID and paste it in the staking tab of your wallet app, or follow the <a href="#how-to">4 steps below</a>.</p>
+                            <p class="delegate__status" aria-live="polite" hidden></p>
                         </div>
                         <p class="safe"><strong>Your ADA never leave your wallet.</strong> No lock-up, no minimum: you can spend, move or re-delegate them at any time. <a href="#faq">Read the FAQ</a></p>
                     </div>
@@ -341,6 +346,7 @@
     <script src="/contents.js?v=202611301304"></script>
     <script src="/script.js?v=202611301304"></script>
     <script src="/lookup.js?v=202611301304"></script>
+    <script src="/delegate.js?v=1"></script>
     <script data-goatcounter="https://staking.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

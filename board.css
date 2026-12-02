@@ -248,6 +248,14 @@ h3 { font-family: var(--cond); font-weight: 700; font-size: 1.625rem; line-heigh
 .platform__body li + li { margin-top: 0.3rem; }
 .platform__body blockquote { margin: 0; }
 
+/* Delegate to [SIGN] from the hero (delegate.js): wallet choice and messages under the buttons */
+.delegate__wallets { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+.delegate__wallet img { width: 1.5rem; height: 1.5rem; border-radius: 0.2rem; }
+.delegate__wallet:disabled { opacity: 0.5; cursor: wait; }
+.delegate__none, .delegate__status { margin-top: 1rem; padding: 0.75rem 1rem; max-width: 40em; border-left: 3px solid var(--rule); background: var(--hall-2); color: var(--ink-2); font-size: 1rem; }
+.delegate__status[data-kind="error"] { border-left-color: var(--warn); }
+.delegate__status[data-kind="done"] { border-left-color: var(--signal); color: var(--ink); }
+
 /* Departures (updates) */
 .departures { background: var(--board); border-radius: 0.5rem; padding: 0.5rem 2rem 1.5rem; }
 .departures__head, .departure { display: grid; grid-template-columns: 8.5rem 7rem minmax(0, 1fr); gap: 1.5rem; align-items: baseline; }
