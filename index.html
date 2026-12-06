@@ -35,7 +35,7 @@
       /* apply the saved colour theme before the first paint (no flash) */
       try { var q = new URLSearchParams(location.search).get("theme"); document.documentElement.dataset.theme = (q || localStorage.getItem("sign-theme")) === "light" ? "light" : "dark"; } catch (e) {}
     </script>
-    <link rel="stylesheet" href="/board.css?v=13">
+    <link rel="stylesheet" href="/board.css?v=14">
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -54,6 +54,7 @@
                 <a href="#pool-details">Pool</a>
                 <a href="#team">Team</a>
                 <a href="#faq">FAQ</a>
+                <a class="nav__launch" href="/launch/" data-goatcounter-click="launch/from-pool" data-goatcounter-title="Launch: from-pool">Something is arriving · 02.02.2027 <span aria-hidden="true">→</span></a>
             </nav>
         </div>
     </header>
@@ -156,6 +157,11 @@
                     <ol id="updates-list" class="departures-list" aria-label="Pool updates, newest first">
                         <!-- build:updates (generated from contents.js by tools/build-index.js) -->
                         <li class="departure">
+                            <time datetime="2026-12-06">06.12.2026</time>
+                            <span class="departure__type departure__type--pool">Pool</span>
+                            <div><p class="departure__title">Something is arriving · 02.02.2027</p><p class="departure__text">Departure set for 2 February 2027, epoch 683. <a rel="nofollow noopener noreferrer" target="_blank" href="/launch/">Stay tuned</a>.</p></div>
+                        </li>
+                        <li class="departure">
                             <time datetime="2026-11-22">22.11.2026</time>
                             <span class="departure__type departure__type--team">Team</span>
                             <div><p class="departure__title">Claudio joins the Signature team</p><p class="departure__text">Claudio (AI Systems & Digital Innovation, Rome-based) joins the Signature Staking team.</p></div>
@@ -179,11 +185,6 @@
                             <time datetime="2026-02-23">23.02.2026</time>
                             <span class="departure__type departure__type--kes">KES</span>
                             <div><p class="departure__title">KES keys rotated · operational certificate #26</p><p class="departure__text">Verified on-chain: first block signed with the new keys on 23 Feb 2026 (epoch 614).</p></div>
-                        </li>
-                        <li class="departure">
-                            <time datetime="2026-01-04">04.01.2026</time>
-                            <span class="departure__type departure__type--kes">KES</span>
-                            <div><p class="departure__title">KES keys rotated · operational certificate #25</p><p class="departure__text">Verified on-chain: first block signed with the new keys on 4 Jan 2026 (epoch 604).</p></div>
                         </li>
                         <!-- /build:updates -->
                     </ol>
@@ -348,10 +349,10 @@
     </script>
 
     <script src="/snarkdown-2.0.0.min.js"></script>
-    <script src="/contents.js?v=202611301304"></script>
-    <script src="/script.js?v=202612061900"></script>
-    <script src="/lookup.js?v=202611301304"></script>
-    <script src="/delegate.js?v=2"></script>
+    <script src="/contents.js?v=202612062036"></script>
+    <script src="/script.js?v=202612062036"></script>
+    <script src="/lookup.js?v=202612062036"></script>
+    <script src="/delegate.js?v=202612062036"></script>
     <script data-goatcounter="https://staking.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

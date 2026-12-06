@@ -38,7 +38,7 @@
       /* apply the saved colour theme before the first paint (no flash) */
       try { var q = new URLSearchParams(location.search).get("theme"); document.documentElement.dataset.theme = (q || localStorage.getItem("sign-theme")) === "light" ? "light" : "dark"; } catch (e) {}
     </script>
-    <link rel="stylesheet" href="/board.css?v=13">
+    <link rel="stylesheet" href="/board.css?v=14">
     <style>
       /* Launch page only: countdown row, the boarding pass, one wallet state at a time */
       .board__head { flex-wrap: wrap; row-gap: 0.25rem; }
@@ -87,6 +87,9 @@
             <div class="brand-group">
                 <a class="brand" href="/" aria-label="Signature Staking, home" title="Home"><span class="brand__mark" aria-hidden="true">[./<span class="brand__tick">'</span>]</span><span>SIGN</span></a>
             </div>
+            <nav class="nav" aria-label="Signature Staking">
+                <a href="/">Pool</a>
+            </nav>
         </div>
     </header>
 
@@ -153,6 +156,7 @@
     <footer class="footer">
         <div class="wrap">
             <p class="footer__brand"><a class="brand footer__logo" href="/" aria-label="Signature Staking, home"><span class="brand__mark" aria-hidden="true">[./<span class="brand__tick">'</span>]</span><span>SIGN</span></a><span class="footer__tagline">Signature Staking</span></p>
+            <p class="footer__mail"><a href="/">Signature Staking [SIGN] · Cardano stake pool since 2020 <span aria-hidden="true">→</span></a></p>
         </div>
     </footer>
 

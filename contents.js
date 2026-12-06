@@ -105,6 +105,7 @@ Let's make it right, delegate to [SIGN].`
   // To add one, copy a line and change it. type: "KES", "Software", "Hardware", "Pool" or "Team".
   // date format: "YYYY-MM-DD". text accepts markdown, e.g. [link](https://...).
   "updates": [
+    {"date": "2026-12-06", "type": "Pool", "title": "Something is arriving · 02.02.2027", "text": "Departure set for 2 February 2027, epoch 683. [Stay tuned](/launch/)."},
     {"date": "2026-11-22", "type": "Team", "title": "Claudio joins the Signature team", "text": "Claudio (AI Systems & Digital Innovation, Rome-based) joins the Signature Staking team."},
     {"date": "2026-10-16", "type": "KES", "title": "KES keys rotated", "text": "New KES keys valid from 16 Oct 2026 to 17 Jan 2027 (node data). The new operational certificate shows on-chain with the pool's next block."},
     {"date": "2026-07-24", "type": "KES", "title": "KES keys rotated · operational certificate #28", "text": "Verified on-chain: first block signed with the new keys on 24 Jul 2026 (epoch 645)."},

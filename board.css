@@ -134,6 +134,10 @@ section[id], #main { scroll-margin-top: 3.75rem; }
 .nav { display: flex; gap: 1.75rem; font-family: var(--cond); font-weight: 600; font-size: 1.125rem; letter-spacing: 0.04em; text-transform: uppercase; }
 .nav a { color: var(--ink-2); text-decoration: none; padding: 0.25rem 0; border-bottom: 2px solid transparent; transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out); }
 .nav a:hover { color: var(--ink); border-bottom-color: var(--signal); }
+/* "Something is arriving" tab: the way to the launch page, in signal yellow at the end of the nav */
+.nav a.nav__launch { color: var(--signal); font-weight: 700; border-bottom-color: var(--signal); }
+.nav a.nav__launch:hover { color: var(--signal-fill-hi); }
+:root[data-theme="light"] .nav a.nav__launch { color: var(--ink); border-bottom: 3px solid var(--signal-fill); }
 
 /* ---------- Board ---------- */
 .hero { padding: 1.75rem 0 4.5rem; }
@@ -329,6 +333,7 @@ h3 { font-family: var(--cond); font-weight: 700; font-size: 1.625rem; line-heigh
   .nav { width: 100%; gap: 1.25rem; overflow-x: auto; font-size: 1rem; padding-bottom: 0.35rem; scrollbar-width: none; }
   .nav::-webkit-scrollbar { display: none; }
   .nav a { white-space: nowrap; padding: 0.5rem 0; }
+  .nav a.nav__launch { order: -1; } /* phones: first in the strip, never scrolled out of sight */
   .topbar.is-compact .wrap { min-height: 0; padding-top: 0.3rem; padding-bottom: 0; gap: 0; }
   .topbar.is-compact .nav { font-size: 0.8125rem; gap: 1rem; }
   .topbar.is-compact .nav a { padding: 0.25rem 0; }
