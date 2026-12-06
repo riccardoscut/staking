@@ -45,7 +45,6 @@
       .board__row--count, .board__row.board__row--count { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .board__row--count > .board__cell:nth-child(3) { grid-column: auto; }
       .board__row--count .flaps { font-size: clamp(2.25rem, 5vw, 4rem); }
-      .launch__arrive { margin-top: 0.75rem; font-family: var(--cond); font-weight: 700; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink-2); }
       .pass { background: var(--board); border-radius: 0.5rem; padding: 1.25rem 1.5rem 1.35rem; box-shadow: var(--shadow); }
       .pass__title { font-family: var(--cond); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.05; text-transform: uppercase; color: var(--ink); }
       .pass__lede { margin-top: 0.5rem; color: var(--ink-2); font-size: 1.125rem; }
@@ -66,6 +65,11 @@
       .launch__sign { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); font-family: var(--cond); font-weight: 700; font-size: 1.375rem; line-height: 1.25; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-2); }
       .launch__sign strong { display: block; color: var(--ink); font-weight: 800; }
       .launch__foot { margin-top: 3rem; }
+      /* The question (changes on every visit, launch.js) is the eye-catcher; the title sits under it */
+      .teaser__q { font-family: var(--cond); font-weight: 800; font-size: clamp(2.75rem, 5.6vw, 4.5rem); line-height: 0.95; letter-spacing: -0.01em; text-transform: uppercase; color: var(--ink); }
+      h1.launch__title { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); font-size: clamp(1.6rem, 2.8vw, 2.1rem); line-height: 1.1; letter-spacing: 0.01em; }
+      .launch__arrive { color: var(--ink-2); }
+      .teaser__text { margin-top: 0.75rem; color: var(--ink-2); font-size: 1.125rem; line-height: 1.5; max-width: 30rem; }
       @media (max-width: 640px) {
         .board__row.board__row--count { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
         .board__row--count .flaps { font-size: min(2.25rem, 9vw); }
@@ -102,8 +106,9 @@
 
                 <div class="intro">
                     <div>
-                        <h1 id="page-title"><span class="hl">SIGN</span>ature<br>staking<br>service</h1>
-                        <p class="launch__arrive">is about to arrive.</p>
+                        <p class="teaser__q">Have you ever heard about Signature Staking Service?</p>
+                        <h1 id="page-title" class="launch__title"><span class="hl">SIGN</span>ature staking service <span class="launch__arrive">is about to arrive.</span></h1>
+                        <p class="teaser__text">Something special is about to arrive, only for SIGN delegators, with rich prizes to win. Don't miss it: delegate to SIGN now.</p>
                     </div>
                     <div>
                         <div class="pass">
@@ -154,7 +159,7 @@
     <script src="/script.js?v=202612061900"></script>
     <script src="/lookup.js?v=202611301304"></script>
     <script src="/delegate.js?v=2"></script>
-    <script src="/launch/launch.js?v=1"></script>
+    <script src="/launch/launch.js?v=2"></script>
     <script data-goatcounter="https://staking.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -9,8 +9,30 @@
 const LAUNCH_AT = "2027-02-02T00:00:00+01:00";
 const LAUNCH_DAY = "02.02.2027";
 
+// Teaser under the title: one question per visit, in order (the next one each time the
+// page opens, then from the start again). The first one is also in the static HTML.
+const TEASER_QUESTIONS = [
+  "Have you ever heard about Signature Staking Service?",
+  "What if your delegation was also your ticket?",
+  "Do you know what's coming for SIGN delegators?",
+  "Are you already on board?",
+  "Ready for departure?",
+  "What if delegating to SIGN could win you rich prizes?"
+];
+
 (function () {
   "use strict";
+
+  // ---------- teaser: the next question on every visit ----------
+  const teaserQ = document.querySelector(".teaser__q");
+  if (teaserQ) {
+    try {
+      const last = parseInt(localStorage.getItem("sign-launch-teaser"), 10);
+      const n = Number.isFinite(last) ? (last + 1) % TEASER_QUESTIONS.length : 0;
+      localStorage.setItem("sign-launch-teaser", String(n));
+      teaserQ.textContent = TEASER_QUESTIONS[n];
+    } catch (e) { /* no storage: the first question stays */ }
+  }
 
   // ---------- countdown ----------
   const launch = Date.parse(LAUNCH_AT);
