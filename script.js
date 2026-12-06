@@ -127,11 +127,12 @@ document.addEventListener("DOMContentLoaded", function () {
   openDetails(location.hash.slice(1));
 
   // Current Cardano epoch: epoch 208 started 2020-07-29 21:44:51 UTC, epochs last 5 days
+  // (also used by launch.js through window.signBoard: epochNow, epochStart)
+  const EPOCH_208 = Date.UTC(2020, 6, 29, 21, 44, 51);
+  const epochNow = () => 208 + Math.floor((Date.now() - EPOCH_208) / 432e6);
+  const epochStart = n => new Date(EPOCH_208 + (n - 208) * 432e6);
   const epochEl = document.getElementById("current-epoch");
-  if (epochEl) {
-    const start = Date.UTC(2020, 6, 29, 21, 44, 51);
-    epochEl.textContent = 208 + Math.floor((Date.now() - start) / 432e6);
-  }
+  if (epochEl) epochEl.textContent = epochNow();
 
   // Colour theme: clicking the logo takes you home (top of the page) and, unless the
   // padlock is closed, spins the mark like a vortex and switches dark / light.
@@ -446,7 +447,7 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("resize", queueFit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
   queueFit();
-  window.signBoard = { setCell, refresh: refreshBoard, spin, initialCells, reduceMotion, fit: queueFit };
+  window.signBoard = { setCell, refresh: refreshBoard, spin, initialCells, reduceMotion, fit: queueFit, epochNow, epochStart };
   // one listener for the whole board, so tiles created later (lookup.js) spin too
   if (board && !reduceMotion) {
     board.addEventListener("click", e => {

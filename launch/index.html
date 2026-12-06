@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signature Staking Service is about to arrive | [SIGN]</title>
+    <meta name="description" content="Signature Staking Service is about to arrive. The sign-up form? Just delegate to SIGN.">
+    <meta name="author" content="Signature Team">
+    <meta name="theme-color" content="#1C1D1F">
+    <link rel="canonical" href="https://staking.da-sign.com/launch/">
+
+    <meta property="og:title" content="Signature Staking Service is about to arrive">
+    <meta property="og:description" content="Signature Staking Service is about to arrive. The sign-up form? Just delegate to SIGN.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://staking.da-sign.com/launch/">
+    <meta property="og:image" content="https://staking.da-sign.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="[./'] SIGN, Signature Staking">
+    <meta property="og:site_name" content="Signature Staking">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@CardanoPoolSign">
+    <meta name="twitter:title" content="Signature Staking Service is about to arrive">
+    <meta name="twitter:description" content="Signature Staking Service is about to arrive. The sign-up form? Just delegate to SIGN.">
+    <meta name="twitter:image" content="https://staking.da-sign.com/og-image.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <script>
+      /* apply the saved colour theme before the first paint (no flash) */
+      try { var q = new URLSearchParams(location.search).get("theme"); document.documentElement.dataset.theme = (q || localStorage.getItem("sign-theme")) === "light" ? "light" : "dark"; } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/board.css?v=13">
+    <style>
+      /* Launch page only: countdown row, the boarding pass, one wallet state at a time */
+      .board__head { flex-wrap: wrap; row-gap: 0.25rem; }
+      .board__row--count, .board__row.board__row--count { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .board__row--count > .board__cell:nth-child(3) { grid-column: auto; }
+      .board__row--count .flaps { font-size: clamp(2.25rem, 5vw, 4rem); }
+      .launch__arrive { margin-top: 0.75rem; font-family: var(--cond); font-weight: 700; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink-2); }
+      .pass { background: var(--board); border-radius: 0.5rem; padding: 1.25rem 1.5rem 1.35rem; box-shadow: var(--shadow); }
+      .pass__title { font-family: var(--cond); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.05; text-transform: uppercase; color: var(--ink); }
+      .pass__lede { margin-top: 0.5rem; color: var(--ink-2); font-size: 1.125rem; }
+      .pass__ids { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem 1.5rem; align-items: end; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+      .pass__ids .board__label { margin-bottom: 0.4rem; }
+      .pass__ids .flaps { font-size: 1.75rem; }
+      .pass__pool { font-family: var(--mono); font-size: 0.9375rem; color: var(--ink); word-break: break-all; }
+      .launch__connected { margin-top: 1rem; font-family: var(--cond); font-weight: 700; font-size: 1.125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+      #launch [hidden] { display: none; }
+      .launch__check { color: var(--signal); }
+      :root[data-theme="light"] .launch__check { color: var(--ink); }
+      .launch__state { margin-top: 1rem; padding: 1rem 1.25rem; border-left: 4px solid var(--rule); background: var(--hall-2); max-width: 40em; }
+      .launch__state[data-kind="done"] { border-left-color: var(--signal); }
+      .launch__state[data-kind="error"] { border-left-color: var(--warn); }
+      .launch__msg { color: var(--ink); font-size: 1.1875rem; font-weight: 600; line-height: 1.45; }
+      .launch__state .btn { margin-top: 1rem; }
+      .launch__more { margin-top: 1.25rem; color: var(--ink-3); font-size: 1rem; }
+      .launch__sign { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); font-family: var(--cond); font-weight: 700; font-size: 1.375rem; line-height: 1.25; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-2); }
+      .launch__sign strong { display: block; color: var(--ink); font-weight: 800; }
+      .launch__foot { margin-top: 3rem; }
+      @media (max-width: 640px) {
+        .board__row.board__row--count { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+        .board__row--count .flaps { font-size: min(2.25rem, 9vw); }
+        .pass { padding: 1rem 1.1rem 1.1rem; }
+        .pass__ids { grid-template-columns: 1fr; }
+        .cta .btn { flex: 1 1 100%; }
+      }
+    </style>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="topbar">
+        <div class="wrap">
+            <div class="brand-group">
+                <a class="brand" href="/" aria-label="Signature Staking, home" title="Home"><span class="brand__mark" aria-hidden="true">[./<span class="brand__tick">'</span>]</span><span>SIGN</span></a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero" aria-labelledby="page-title">
+            <div class="wrap">
+                <div class="board" id="board" role="group" aria-label="Countdown to the departure of Signature Staking Service, 2 February 2027, epoch 683">
+                    <div class="board__head">
+                        <span>Cardano Mainnet · Signature Staking Service</span><span class="board__epoch">Departure 02.02.2027 · Epoch 683</span>
+                    </div>
+                    <div class="board__row board__row--count">
+                        <div class="board__cell" data-cell="days"><span class="board__label">Days</span><span class="flaps" data-flap>—</span></div>
+                        <div class="board__cell" data-cell="hours"><span class="board__label">Hours</span><span class="flaps" data-flap>—</span></div>
+                        <div class="board__cell" data-cell="minutes"><span class="board__label">Minutes</span><span class="flaps flaps--signal" data-flap>—</span></div>
+                    </div>
+                </div>
+
+                <div class="intro">
+                    <div>
+                        <h1 id="page-title"><span class="hl">SIGN</span>ature<br>staking<br>service</h1>
+                        <p class="launch__arrive">is about to arrive.</p>
+                    </div>
+                    <div>
+                        <div class="pass">
+                            <p class="pass__title">The sign-up form? Just delegate to SIGN.</p>
+                            <p class="pass__lede">The sooner you delegate to SIGN, the better!</p>
+                            <div class="pass__ids">
+                                <div>
+                                    <span class="board__label">Ticker</span>
+                                    <span class="flaps flaps--signal is-split"><span class="sr-only">[SIGN]</span><span class="flap-word" aria-hidden="true"><span class="flap">[</span><span class="flap">S</span><span class="flap">I</span><span class="flap">G</span><span class="flap">N</span><span class="flap">]</span></span></span>
+                                </div>
+                                <div>
+                                    <span class="board__label">Pool ID</span>
+                                    <span class="pass__pool">pool1h0prd5vcdv6uk7hglztdcqfp5czjqxdydxkxkdhg8rrk22mr4ym</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="delegate" id="launch">
+                            <div class="cta">
+                                <button type="button" class="btn btn--signal" data-launch-connect hidden>Connect your wallet</button>
+                                <button type="button" class="btn btn--line" data-copy-value="pool1h0prd5vcdv6uk7hglztdcqfp5czjqxdydxkxkdhg8rrk22mr4ym" aria-live="polite" hidden>Copy the pool ID</button>
+                            </div>
+                            <div class="delegate__wallets" role="group" aria-label="Choose your wallet" hidden></div>
+                            <p class="launch__connected" hidden></p>
+                            <div class="launch__state" role="status" hidden>
+                                <p class="launch__msg"></p>
+                                <button type="button" class="btn btn--signal" data-launch-delegate hidden>Delegate to SIGN</button>
+                            </div>
+                            <p class="delegate__status" aria-live="polite" hidden></p>
+                            <p class="launch__more">More questions? Join our <a href="https://t.me/+VsBYn9B1fUDEqGQH" target="_blank" rel="noopener noreferrer">private group</a>.</p>
+                        </div>
+
+                        <p class="launch__sign">No sign-up. No email. No deposit.<strong>Your signature is your ticket.</strong></p>
+                    </div>
+                </div>
+
+                <p class="safe launch__foot"><strong>Your ADA stay in your wallet.</strong></p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <p class="footer__brand"><a class="brand footer__logo" href="/" aria-label="Signature Staking, home"><span class="brand__mark" aria-hidden="true">[./<span class="brand__tick">'</span>]</span><span>SIGN</span></a><span class="footer__tagline">Signature Staking</span></p>
+        </div>
+    </footer>
+
+    <script src="/script.js?v=202612061900"></script>
+    <script src="/lookup.js?v=202611301304"></script>
+    <script src="/delegate.js?v=2"></script>
+    <script src="/launch/launch.js?v=1"></script>
+    <script data-goatcounter="https://staking.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

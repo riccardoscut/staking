@@ -12,20 +12,14 @@
 //   5. the wallet shows it, the visitor signs it there, the wallet submits it.
 // The page never sees keys. The only output goes back to the visitor's change address.
 //
-// Uses KOIOS_TOKEN from lookup.js (loaded before this file).
+// Uses KOIOS_TOKEN from lookup.js (loaded before this file). The wallet and transaction steps
+// are also exposed as window.signDelegate, for the launch page (launch.js).
 
 (function () {
   "use strict";
 
-  const panel = document.getElementById("delegate");
-  if (!panel) return;
-  const startBtn = panel.querySelector("[data-delegate-start]");
-  const walletList = panel.querySelector(".delegate__wallets");
-  const statusEl = panel.querySelector(".delegate__status");
-  const noWallet = panel.querySelector(".delegate__none");
-  if (!startBtn || !walletList || !statusEl) return;
-
   const API = "https://api.koios.rest/api/v1/";
+  const POOL_ID = "pool1h0prd5vcdv6uk7hglztdcqfp5czjqxdydxkxkdhg8rrk22mr4ym";
   const POOL_HEX = "bbc236d1986b35cb7ae8f896dc0121a6052019a469ac6b36e838c765";
   const TTL_SLOTS = 7200; // the transaction is valid for 2 hours
 
@@ -267,19 +261,7 @@
     return { body, fee, deposit };
   }
 
-  // ---------- UI ----------
-  function say (html, kind) {
-    statusEl.innerHTML = html;
-    statusEl.hidden = !html;
-    statusEl.dataset.kind = kind || "";
-  }
-  function count (name) {
-    const gc = window.goatcounter;
-    if (gc && typeof gc.count === "function") {
-      try { gc.count({ path: "delegate/" + name, title: "Delegate: " + name, event: true }); } catch (e) {}
-    }
-  }
-
+  // ---------- steps shared by the home page (below) and the launch page (launch.js) ----------
   // CIP-30 wallets announce themselves in window.cardano
   function wallets () {
     const c = window.cardano || {};
@@ -292,6 +274,98 @@
       return true;
     }).map(key => ({ key, name: String(c[key].name), icon: String(c[key].icon || "") }));
   }
+  const walletName = w => w.name.charAt(0).toUpperCase() + w.name.slice(1);
+
+  // One button per wallet, inside the container; onPick(wallet) on click
+  function renderWallets (container, list, onPick) {
+    container.innerHTML = "";
+    for (const w of list) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn--line delegate__wallet";
+      if (/^data:image\//.test(w.icon)) {
+        const img = document.createElement("img");
+        img.src = w.icon; img.alt = ""; img.width = 24; img.height = 24;
+        btn.appendChild(img);
+      }
+      btn.appendChild(document.createTextNode(walletName(w)));
+      btn.addEventListener("click", () => onPick(w));
+      container.appendChild(btn);
+    }
+    container.hidden = false;
+    container.querySelector("button").focus();
+  }
+
+  // GoatCounter event (no cookies, no addresses): "delegate/done", "launch/open"...
+  function count (name, prefix) {
+    const p = prefix || "delegate/";
+    const gc = window.goatcounter;
+    if (gc && typeof gc.count === "function") {
+      try { gc.count({ path: p + name, title: (p === "delegate/" ? "Delegate: " : p.replace(/\/$/, "") + ": ") + name, event: true }); } catch (e) {}
+    }
+  }
+
+  function escapeHtml (s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+
+  // Reads from an enabled wallet its coins, change address and stake address.
+  // null when the wallet has no standard stake key (it cannot delegate from here).
+  async function readWallet (api) {
+    const [utxoHex, changeHex, rewardList] = await Promise.all([
+      api.getUtxos(), api.getChangeAddress(), api.getRewardAddresses()
+    ]);
+    const reward = rewardList && rewardList[0] && addrBytes(rewardList[0]);
+    if (!reward || reward[0] !== 0xe1) return null;
+    return {
+      stakeHash: reward.slice(1, 29),
+      stakeAddr: bech32Encode("stake", reward),
+      changeAddr: addrBytes(changeHex),
+      utxos: (utxoHex || []).map(parseUtxo).filter(Boolean)
+    };
+  }
+
+  // Builds the delegation to [SIGN], shows its cost, has the wallet sign it and submits it.
+  // Returns the transaction hash, or null when it stopped (the reason is already shown by say).
+  async function signAndSend (api, { info, registered, params, slot }, say) {
+    const built = makeTx({ utxos: info.utxos, changeAddr: info.changeAddr, stakeHash: info.stakeHash, register: !registered, params, slot });
+    if (built.error) {
+      say("Not enough free ADA in this wallet: delegating needs about " + ada(built.need) +
+          " in coins without tokens. Add some ADA, or copy the pool ID into your wallet.", "error");
+      return null;
+    }
+
+    say("Please check and sign in your wallet: network fee " + ada(built.fee) +
+        (built.deposit ? ", plus a refundable deposit of " + ada(built.deposit) + " to register your stake key (you get it back if you ever deregister)" : "") + ".");
+    const unsigned = fullTx(built.body, enc(new Map()));
+    let witnessHex;
+    try {
+      witnessHex = await api.signTx(bytesToHex(unsigned), false);
+    } catch (e) {
+      say("Signing cancelled. Nothing was sent.", "error");
+      return null;
+    }
+    const signed = fullTx(built.body, hexToBytes(witnessHex));
+    say("Sending the transaction…");
+    return api.submitTx(bytesToHex(signed));
+  }
+
+  window.signDelegate = { POOL_ID, wallets, walletName, renderWallets, count, escapeHtml, koios, readWallet, signAndSend };
+
+  // ---------- home page: the "Delegate to [SIGN]" panel in the hero ----------
+  const panel = document.getElementById("delegate");
+  if (!panel) return;
+  const startBtn = panel.querySelector("[data-delegate-start]");
+  const walletList = panel.querySelector(".delegate__wallets");
+  const statusEl = panel.querySelector(".delegate__status");
+  const noWallet = panel.querySelector(".delegate__none");
+  if (!startBtn || !walletList || !statusEl) return;
+
+  function say (html, kind) {
+    statusEl.innerHTML = html;
+    statusEl.hidden = !html;
+    statusEl.dataset.kind = kind || "";
+  }
 
   function showWallets () {
     const list = wallets();
@@ -303,21 +377,7 @@
       return;
     }
     if (noWallet) noWallet.hidden = true;
-    for (const w of list) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn btn--line delegate__wallet";
-      if (/^data:image\//.test(w.icon)) {
-        const img = document.createElement("img");
-        img.src = w.icon; img.alt = ""; img.width = 24; img.height = 24;
-        btn.appendChild(img);
-      }
-      btn.appendChild(document.createTextNode(w.name.charAt(0).toUpperCase() + w.name.slice(1)));
-      btn.addEventListener("click", () => delegate(w));
-      walletList.appendChild(btn);
-    }
-    walletList.hidden = false;
-    walletList.querySelector("button").focus();
+    renderWallets(walletList, list, delegate);
   }
 
   let busy = false;
@@ -339,53 +399,27 @@
       const net = await api.getNetworkId();
       if (net !== 1) { say("Your wallet is set to a test network. Switch it to Cardano Mainnet and try again.", "error"); return; }
 
-      const [utxoHex, changeHex, rewardList, tip] = await Promise.all([
-        api.getUtxos(), api.getChangeAddress(), api.getRewardAddresses(), koios("tip")
-      ]);
-      const reward = rewardList && rewardList[0] && addrBytes(rewardList[0]);
-      if (!reward || reward[0] !== 0xe1) {
+      const [info, tip] = await Promise.all([readWallet(api), koios("tip")]);
+      if (!info) {
         say("This wallet has no standard stake key, so it cannot delegate from here. Copy the pool ID into your wallet instead.", "error");
         return;
       }
-      const stakeHash = reward.slice(1, 29);
-      const stakeAddr = bech32Encode("stake", reward);
-      const changeAddr = addrBytes(changeHex);
       const t = tip[0];
 
       const [paramsList, accounts] = await Promise.all([
         koios("epoch_params?_epoch_no=" + t.epoch_no),
-        koios("account_info", { _stake_addresses: [stakeAddr] })
+        koios("account_info", { _stake_addresses: [info.stakeAddr] })
       ]);
-      const params = paramsList[0];
       const account = accounts[0];
       const registered = !!account && account.status === "registered";
-      if (registered && account.delegated_pool === "pool1h0prd5vcdv6uk7hglztdcqfp5czjqxdydxkxkdhg8rrk22mr4ym") {
+      if (registered && account.delegated_pool === POOL_ID) {
         say("<strong>Good news: this wallet already delegates to [SIGN].</strong> Nothing to do. Thank you!", "done");
         count("already");
         return;
       }
 
-      const utxos = (utxoHex || []).map(parseUtxo).filter(Boolean);
-      const built = makeTx({ utxos, changeAddr, stakeHash, register: !registered, params, slot: Number(t.abs_slot) });
-      if (built.error) {
-        say("Not enough free ADA in this wallet: delegating needs about " + ada(built.need) +
-            " in coins without tokens. Add some ADA, or copy the pool ID into your wallet.", "error");
-        return;
-      }
-
-      say("Please check and sign in your wallet: network fee " + ada(built.fee) +
-          (built.deposit ? ", plus a refundable deposit of " + ada(built.deposit) + " to register your stake key (you get it back if you ever deregister)" : "") + ".");
-      const unsigned = fullTx(built.body, enc(new Map()));
-      let witnessHex;
-      try {
-        witnessHex = await api.signTx(bytesToHex(unsigned), false);
-      } catch (e) {
-        say("Signing cancelled. Nothing was sent.", "error");
-        return;
-      }
-      const signed = fullTx(built.body, hexToBytes(witnessHex));
-      say("Sending the transaction…");
-      const hash = await api.submitTx(bytesToHex(signed));
+      const hash = await signAndSend(api, { info, registered, params: paramsList[0], slot: Number(t.abs_slot) }, say);
+      if (!hash) return;
       say("<strong>Done, thank you!</strong> Your delegation to [SIGN] is on its way: " +
           '<a href="https://cexplorer.io/tx/' + encodeURIComponent(hash) + '" target="_blank" rel="noopener noreferrer">see the transaction</a>. ' +
           "Your ADA stay in your wallet. The first rewards arrive in about 15–20 days.", "done");
@@ -398,10 +432,6 @@
       busy = false;
       walletList.querySelectorAll("button").forEach(b => { b.disabled = false; });
     }
-  }
-
-  function escapeHtml (s) {
-    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
 
   // Wallet extensions inject window.cardano a moment after the page loads, so look on click
