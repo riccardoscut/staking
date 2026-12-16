@@ -1,6 +1,7 @@
 // Launch page (/launch/): the board counts down to the departure of Signature Staking
-// Service, and "Connect your wallet" tells the visitor whether they are on board, that is
-// delegated to [SIGN]. No sign-in signature: we only read the stake address from the wallet
+// Service, and the one action, "Delegate to SIGN", connects the wallet: if it is already
+// delegated to [SIGN] the visitor is told they are on board, otherwise the delegation is
+// built and the wallet asks to sign it. No sign-in signature: we only read the stake address from the wallet
 // and ask Koios about it. Nothing about the wallet (addresses, stake address) is shown.
 // Needs script.js (window.signBoard), lookup.js (KOIOS_TOKEN) and delegate.js
 // (window.signDelegate) loaded first.
@@ -9,11 +10,13 @@
 const LAUNCH_AT = "2027-02-02T00:00:00+01:00";
 const LAUNCH_DAY = "02.02.2027";
 
-// Teaser under the title: one question per visit, in order (the next one each time the
-// page opens, then from the start again). The first one is also in the static HTML.
+// Teaser above the title: the questions take turns every TEASER_EVERY_MS. Each visit starts
+// from the next one (localStorage). The first one is also in the static HTML. The name is
+// never coloured: on this page the only yellow of the brand is the apostrophe in the logo.
+const TEASER_EVERY_MS = 5000;
 const TEASER_QUESTIONS = [
   "Have you ever heard about Signature Staking Service?",
-  "What if your delegation was also your ticket?",
+  "What if your delegation was also your play-to-earn ticket?",
   "Do you know what's coming for SIGN delegators?",
   "Are you already on board?",
   "Ready for departure?",
@@ -23,16 +26,67 @@ const TEASER_QUESTIONS = [
 (function () {
   "use strict";
 
-  // ---------- teaser: the next question on every visit ----------
+  // ---------- teaser: the questions take turns ----------
+  // All the questions sit in the same spot (CSS grid), only one visible: the block keeps the
+  // height of the longest one, so the page below never jumps when the question changes.
   const teaserQ = document.querySelector(".teaser__q");
   if (teaserQ) {
+    let n = 0;
     try {
       const last = parseInt(localStorage.getItem("sign-launch-teaser"), 10);
-      const n = Number.isFinite(last) ? (last + 1) % TEASER_QUESTIONS.length : 0;
+      if (Number.isFinite(last)) n = (last + 1) % TEASER_QUESTIONS.length;
       localStorage.setItem("sign-launch-teaser", String(n));
-      teaserQ.textContent = TEASER_QUESTIONS[n];
-    } catch (e) { /* no storage: the first question stays */ }
+    } catch (e) { /* no storage: start from the first one */ }
+    // a word with hyphens (play-to-earn) never breaks at a hyphen: it moves whole to the next line
+    const addText = (parent, text) => text.split(/(\S+-\S+)/).forEach((part, i) => {
+      if (!part) return;
+      if (i % 2) {
+        const keep = document.createElement("span");
+        keep.className = "teaser__keep";
+        keep.textContent = part;
+        parent.append(keep);
+      } else {
+        parent.append(part);
+      }
+    });
+    const lines = TEASER_QUESTIONS.map(q => {
+      const line = document.createElement("span");
+      line.className = "teaser__line";
+      addText(line, q);
+      return line;
+    });
+    teaserQ.textContent = "";
+    teaserQ.classList.add("is-rotating");
+    lines.forEach(l => teaserQ.appendChild(l));
+    const show = i => lines.forEach((l, j) => l.classList.toggle("is-on", j === i));
+    show(n);
+    // pauses while the pointer rests on it, and while the tab is hidden
+    let paused = false;
+    teaserQ.addEventListener("mouseenter", () => { paused = true; });
+    teaserQ.addEventListener("mouseleave", () => { paused = false; });
+    setInterval(() => {
+      if (paused || document.hidden) return;
+      n = (n + 1) % lines.length;
+      show(n);
+    }, TEASER_EVERY_MS);
   }
+
+  // ---------- pool ID: one line, always whole, as wide as its box ----------
+  // The text is measured at a reference size and scaled so its width matches the box
+  // (never above POOL_MAX_PX). It grows and shrinks with the window.
+  const POOL_MAX_PX = 16;
+  const poolEl = document.querySelector(".pass__pool");
+  function fitPool () {
+    if (!poolEl || !poolEl.clientWidth) return;
+    poolEl.style.fontSize = "100px";
+    const natural = poolEl.scrollWidth; // width of the ID at 100px
+    const size = Math.min(POOL_MAX_PX, Math.floor(poolEl.clientWidth / natural * 100 * 10) / 10);
+    poolEl.style.fontSize = size + "px";
+  }
+  let fitFrame;
+  window.addEventListener("resize", () => { cancelAnimationFrame(fitFrame); fitFrame = requestAnimationFrame(fitPool); });
+  document.addEventListener("DOMContentLoaded", fitPool);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPool);
 
   // ---------- countdown ----------
   const launch = Date.parse(LAUNCH_AT);
@@ -119,7 +173,7 @@ const TEASER_QUESTIONS = [
       const list = S.wallets();
       if (!list.length) {
         walletList.hidden = true;
-        state("No Cardano wallet in this browser. On a computer install Eternl or Lace; on a phone open this page in the browser of your wallet app, or copy the pool ID.", "error");
+        state("No Cardano wallet in this browser. On a computer install Eternl or Lace; on a phone open this page in the browser of your wallet app, or paste the pool ID below in your wallet.", "error");
         count("no-wallet");
         return;
       }
@@ -167,6 +221,7 @@ const TEASER_QUESTIONS = [
         const delegated = await check();
         progress("");
         if (delegated) count("already");
+        else await delegate();
       } catch (e) {
         progress("");
         state("Could not read your wallet or the blockchain right now. Please try again in a minute.", "error");
@@ -185,7 +240,6 @@ const TEASER_QUESTIONS = [
       session.account = account;
       const registered = !!account && account.status === "registered";
       if (!registered || account.delegated_pool !== S.POOL_ID) {
-        state("You are not delegated to SIGN yet.", "", true);
         return false;
       }
       // the delegation counts from the second epoch after the one it was made in
@@ -203,17 +257,17 @@ const TEASER_QUESTIONS = [
       return true;
     }
 
-    delegateBtn.addEventListener("click", async () => {
-      if (busy || !session) return;
-      busy = true;
-      delegateBtn.disabled = true;
+    // Builds the delegation and has the wallet sign and send it. On a stop or an error the
+    // reason is shown and "Try again" appears.
+    async function delegate () {
+      state("");
       try {
         progress("Reading the current chain parameters…");
         const t = (await S.koios("tip"))[0];
         const params = (await S.koios("epoch_params?_epoch_no=" + t.epoch_no))[0];
         const registered = !!session.account && session.account.status === "registered";
         const hash = await S.signAndSend(session.api, { info: session.info, registered, params, slot: Number(t.abs_slot) }, progress);
-        if (!hash) return;
+        if (!hash) { delegateBtn.hidden = false; stateEl.hidden = false; msgEl.textContent = ""; return; }
         count("done");
         state("");
         progress("<strong>Sent, thank you!</strong> Your delegation to [SIGN] is on its way: " +
@@ -222,9 +276,17 @@ const TEASER_QUESTIONS = [
         watch(hash, 0);
       } catch (e) {
         progress("Something went wrong (" + S.escapeHtml(e && (e.info || e.message) || "unknown error") +
-                 "). Nothing was sent. You can still copy the pool ID into your wallet.", "error");
+                 "). Nothing was sent. You can try again, or paste the pool ID in your wallet.", "error");
         count("error");
-      } finally {
+        delegateBtn.hidden = false; stateEl.hidden = false; msgEl.textContent = "";
+      }
+    }
+
+    delegateBtn.addEventListener("click", async () => {
+      if (busy || !session) return;
+      busy = true;
+      delegateBtn.disabled = true;
+      try { await delegate(); } finally {
         busy = false;
         delegateBtn.disabled = false;
       }

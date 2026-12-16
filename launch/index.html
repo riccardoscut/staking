@@ -44,38 +44,74 @@
       .board__head { flex-wrap: wrap; row-gap: 0.25rem; }
       .board__row--count, .board__row.board__row--count { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .board__row--count > .board__cell:nth-child(3) { grid-column: auto; }
-      .board__row--count .flaps { font-size: clamp(2.25rem, 5vw, 4rem); }
-      .pass { background: var(--board); border-radius: 0.5rem; padding: 1.25rem 1.5rem 1.35rem; box-shadow: var(--shadow); }
-      .pass__title { font-family: var(--cond); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.05; text-transform: uppercase; color: var(--ink); }
-      .pass__lede { margin-top: 0.5rem; color: var(--ink-2); font-size: 1.125rem; }
-      .pass__ids { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem 1.5rem; align-items: end; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
-      .pass__ids .board__label { margin-bottom: 0.4rem; }
-      .pass__ids .flaps { font-size: 1.75rem; }
-      .pass__pool { font-family: var(--mono); font-size: 0.9375rem; color: var(--ink); word-break: break-all; }
+      /* compact: the whole page (board, question, action) fits the first screen of a laptop */
+      .hero { padding: 1rem 0 2.5rem; }
+      .board { padding: 0.25rem 2rem 0.9rem; }
+      .board__head { padding: 0.65rem 0 0.5rem; font-size: 1rem; }
+      .board__row.board__row--count { padding: 0.6rem 0 0; }
+      .board__row--count .board__label { margin-bottom: 0.3rem; }
+      .board__row--count .flaps { font-size: clamp(1.75rem, 3.2vw, 2.75rem); }
+      .intro { margin-top: 1.5rem; }
+      /* Left: one question (changes on every visit, launch.js) and one sentence */
+      .launch__words { padding-top: 0.25rem; }
+      .teaser__q { font-family: var(--cond); font-weight: 800; font-size: clamp(2.5rem, min(5.6vw, 8vh), 4.5rem); line-height: 0.95; letter-spacing: -0.01em; text-transform: uppercase; color: var(--ink); text-wrap: balance; }
+      h1.launch__title { margin-top: 1.25rem; font-family: var(--body); font-weight: 500; font-size: clamp(1.25rem, 1.9vw, 1.5rem); line-height: 1.4; letter-spacing: 0; text-transform: none; color: var(--ink-2); max-width: 26em; text-wrap: pretty; }
+      h1.launch__title .hl { font-weight: 600; }
+      /* the rotating questions share one grid cell: the height is the longest one's. Each sits
+         in the middle of it: a short question gets the same room above and below */
+      .teaser__q.is-rotating { display: grid; }
+      .teaser__line { grid-area: 1 / 1; align-self: center; visibility: hidden; opacity: 0; transition: opacity 0.45s var(--ease-out), visibility 0s linear 0.45s; }
+      .teaser__keep { white-space: nowrap; }
+      .teaser__line.is-on { visibility: visible; opacity: 1; transition: opacity 0.45s var(--ease-out); }
+      @media (prefers-reduced-motion: reduce) { .teaser__line, .teaser__line.is-on { transition: none; } }
+      .launch__more a { text-decoration-color: var(--signal); }
+      /* Right: one action. The button first, the pool ID as the plain alternative */
+      /* desktop: the action sits in the middle of the left column (whose height never changes) */
+      .launch__side { align-self: center; }
+      .pass { background: var(--board); border-radius: 0.5rem; padding: 1.5rem; box-shadow: var(--shadow); }
+      /* the action follows the sentence: clear and yellow, but not louder than the question */
+      .pass__go { min-height: 3.5rem; gap: 0.6rem; font-size: 1.5rem; transition: background-color 0.2s var(--ease-out), box-shadow 0.25s var(--ease-out), transform 0.15s var(--ease-out); }
+      .pass__go:hover, .pass__go:focus-visible { box-shadow: 0 8px 22px rgba(255, 194, 14, 0.25); }
+      .pass__go:active { transform: translateY(1px); box-shadow: none; }
+      .pass__arrow { width: 1em; height: 1em; flex: none; transition: transform 0.25s var(--ease-out); }
+      .pass__go:hover .pass__arrow, .pass__go:focus-visible .pass__arrow { transform: translateX(0.2em); }
+      @media (prefers-reduced-motion: reduce) { .pass__go, .pass__arrow { transition: none; } .pass__go:hover .pass__arrow, .pass__go:focus-visible .pass__arrow { transform: none; } }
+      .pass .delegate__wallets { margin-top: 1rem; }
+      .pass__alt { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+      .pass__row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+      .pass__how { color: var(--ink-3); font-size: 1rem; }
+      .pass__row .btn { flex: none; }
+      /* the pool ID always whole on one line: launch.js scales it to the width of the box */
+      .pass__pool { margin-top: 0.6rem; font-family: var(--mono); font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+      .pass__no { margin-top: 1.25rem; font-family: var(--cond); font-weight: 700; font-size: 1.25rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); }
+      .pass__safe { margin-top: 0.25rem; color: var(--ink-2); font-size: 1rem; }
+      /* Wallet states, one at a time */
       .launch__connected { margin-top: 1rem; font-family: var(--cond); font-weight: 700; font-size: 1.125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
       #launch [hidden] { display: none; }
       .launch__check { color: var(--signal); }
       :root[data-theme="light"] .launch__check { color: var(--ink); }
-      .launch__state { margin-top: 1rem; padding: 1rem 1.25rem; border-left: 4px solid var(--rule); background: var(--hall-2); max-width: 40em; }
-      .launch__state[data-kind="done"] { border-left-color: var(--signal); }
-      .launch__state[data-kind="error"] { border-left-color: var(--warn); }
-      .launch__msg { color: var(--ink); font-size: 1.1875rem; font-weight: 600; line-height: 1.45; }
+      .launch__state { margin-top: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--rule); border-radius: 0.25rem; background: var(--hall-2); }
+      .launch__state[data-kind="done"] { border-color: var(--signal); }
+      .launch__state[data-kind="error"] { border-color: var(--warn); }
+      .launch__msg { color: var(--ink); font-size: 1.125rem; font-weight: 600; line-height: 1.45; }
       .launch__state .btn { margin-top: 1rem; }
+      .launch__state:has(.launch__msg:empty) { padding: 0; border: 0; background: none; }
+      .launch__state:has(.launch__msg:empty) .btn { margin-top: 0; }
+      .pass .delegate__status { margin-top: 1rem; }
       .launch__more { margin-top: 1.25rem; color: var(--ink-3); font-size: 1rem; }
-      .launch__sign { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); font-family: var(--cond); font-weight: 700; font-size: 1.375rem; line-height: 1.25; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-2); }
-      .launch__sign strong { display: block; color: var(--ink); font-weight: 800; }
-      .launch__foot { margin-top: 3rem; }
-      /* The question (changes on every visit, launch.js) is the eye-catcher; the title sits under it */
-      .teaser__q { font-family: var(--cond); font-weight: 800; font-size: clamp(2.75rem, 5.6vw, 4.5rem); line-height: 0.95; letter-spacing: -0.01em; text-transform: uppercase; color: var(--ink); }
-      h1.launch__title { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); font-size: clamp(1.6rem, 2.8vw, 2.1rem); line-height: 1.1; letter-spacing: 0.01em; }
-      .launch__arrive { color: var(--ink-2); }
-      .teaser__text { margin-top: 0.75rem; color: var(--ink-2); font-size: 1.125rem; line-height: 1.5; max-width: 30rem; }
       @media (max-width: 640px) {
+        /* phones: logo and POOL on one line, no extra row above the board */
+        .topbar .wrap { flex-direction: row; align-items: center; justify-content: space-between; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .topbar .nav { width: auto; padding-bottom: 0; }
+        .board { padding: 0.25rem 1.1rem 0.9rem; }
+        .board__head { font-size: 0.9375rem; }
         .board__row.board__row--count { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
         .board__row--count .flaps { font-size: min(2.25rem, 9vw); }
-        .pass { padding: 1rem 1.1rem 1.1rem; }
-        .pass__ids { grid-template-columns: 1fr; }
-        .cta .btn { flex: 1 1 100%; }
+        .pass { padding: 1.25rem 1.1rem; }
+        /* phones: the button and the three NOs stay on one line down to 320px */
+        .pass__go { width: 100%; font-size: min(1.5rem, 6.4vw); padding: 0 1rem; white-space: nowrap; }
+        .pass__no { font-size: min(1.25rem, 5vw); white-space: nowrap; }
+        .intro { grid-template-columns: minmax(0, 1fr); }
       }
     </style>
 </head>
@@ -98,7 +134,7 @@
             <div class="wrap">
                 <div class="board" id="board" role="group" aria-label="Countdown to the departure of Signature Staking Service, 2 February 2027, epoch 683">
                     <div class="board__head">
-                        <span>Cardano Mainnet · Signature Staking Service</span><span class="board__epoch">Departure 02.02.2027 · Epoch 683</span>
+                        <span>Signature Staking Service</span><span class="board__epoch">Departure 02.02.2027 · Epoch 683</span>
                     </div>
                     <div class="board__row board__row--count">
                         <div class="board__cell" data-cell="days"><span class="board__label">Days</span><span class="flaps" data-flap>—</span></div>
@@ -108,47 +144,37 @@
                 </div>
 
                 <div class="intro">
-                    <div>
+                    <div class="launch__words">
                         <p class="teaser__q">Have you ever heard about Signature Staking Service?</p>
-                        <h1 id="page-title" class="launch__title"><span class="hl">SIGN</span>ature staking service <span class="launch__arrive">is about to arrive.</span></h1>
-                        <p class="teaser__text">Something special is about to arrive, only for SIGN delegators, with rich prizes to win. Don't miss it: delegate to SIGN now.</p>
+                        <h1 id="page-title" class="launch__title">Signature Staking Service is arriving, only for SIGN delegators, with <span class="hl">rich prizes</span> to win.</h1>
                     </div>
-                    <div>
-                        <div class="pass">
-                            <p class="pass__title">The sign-up form? Just delegate to SIGN.</p>
-                            <p class="pass__lede">The sooner you delegate to SIGN, the better!</p>
-                            <div class="pass__ids">
-                                <div>
-                                    <span class="board__label">Ticker</span>
-                                    <span class="flaps flaps--signal is-split"><span class="sr-only">[SIGN]</span><span class="flap-word" aria-hidden="true"><span class="flap">[</span><span class="flap">S</span><span class="flap">I</span><span class="flap">G</span><span class="flap">N</span><span class="flap">]</span></span></span>
-                                </div>
-                                <div>
-                                    <span class="board__label">Pool ID</span>
-                                    <span class="pass__pool">pool1h0prd5vcdv6uk7hglztdcqfp5czjqxdydxkxkdhg8rrk22mr4ym</span>
-                                </div>
-                            </div>
-                        </div>
 
-                        <div class="delegate" id="launch">
-                            <div class="cta">
-                                <button type="button" class="btn btn--signal" data-launch-connect hidden>Connect your wallet</button>
-                                <button type="button" class="btn btn--line" data-copy-value="pool1h0prd5vcdv6uk7hglztdcqfp5czjqxdydxkxkdhg8rrk22mr4ym" aria-live="polite" hidden>Copy the pool ID</button>
-                            </div>
+                    <div class="launch__side">
+                        <div class="pass delegate" id="launch">
+                            <button type="button" class="btn btn--signal pass__go" data-launch-connect hidden>Delegate to SIGN<svg class="pass__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
                             <div class="delegate__wallets" role="group" aria-label="Choose your wallet" hidden></div>
                             <p class="launch__connected" hidden></p>
                             <div class="launch__state" role="status" hidden>
                                 <p class="launch__msg"></p>
-                                <button type="button" class="btn btn--signal" data-launch-delegate hidden>Delegate to SIGN</button>
+                                <button type="button" class="btn btn--signal" data-launch-delegate hidden>Try again</button>
                             </div>
                             <p class="delegate__status" aria-live="polite" hidden></p>
-                            <p class="launch__more">More questions? Join our <a href="https://t.me/+VsBYn9B1fUDEqGQH" target="_blank" rel="noopener noreferrer">private group</a>.</p>
+
+                            <div class="pass__alt">
+                            <div class="pass__row">
+                                <p class="pass__how">Or paste the pool ID in your wallet:</p>
+                                <button type="button" class="btn btn--line btn--small" data-copy-value="pool1h0prd5vcdv6uk7hglztdcqfp5czjqxdydxkxkdhg8rrk22mr4ym" aria-live="polite" hidden>Copy</button>
+                            </div>
+                            <p class="pass__pool">pool1h0prd5vcdv6uk7hglztdcqfp5czjqxdydxkxkdhg8rrk22mr4ym</p>
                         </div>
 
-                        <p class="launch__sign">No sign-up. No email. No deposit.<strong>Your signature is your ticket.</strong></p>
+                        <p class="pass__no">No sign-up. No email. No deposit.</p>
+                        <p class="pass__safe">Your ADA stay in your wallet.</p>
+                        </div>
+                        <p class="launch__more">More questions? Join our <a href="https://t.me/+VsBYn9B1fUDEqGQH" target="_blank" rel="noopener noreferrer">private Telegram group</a>.</p>
                     </div>
                 </div>
 
-                <p class="safe launch__foot"><strong>Your ADA stay in your wallet.</strong></p>
             </div>
         </section>
     </main>
@@ -163,7 +189,7 @@
     <script src="/script.js?v=202612061900"></script>
     <script src="/lookup.js?v=202611301304"></script>
     <script src="/delegate.js?v=2"></script>
-    <script src="/launch/launch.js?v=2"></script>
+    <script src="/launch/launch.js?v=8"></script>
     <script data-goatcounter="https://staking.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
