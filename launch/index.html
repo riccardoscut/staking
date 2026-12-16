@@ -59,7 +59,9 @@
       h1.launch__title .hl { font-weight: 600; }
       /* the rotating questions share one grid cell: the height is the longest one's. Each sits
          in the middle of it: a short question gets the same room above and below */
-      .teaser__q.is-rotating { display: grid; }
+      .teaser__q.is-rotating, .launch__more.is-rotating { display: grid; }
+      /* without the script only the first Telegram line shows */
+      .launch__more:not(.is-rotating) .teaser__line:not(.is-on) { display: none; }
       .teaser__line { grid-area: 1 / 1; align-self: center; visibility: hidden; opacity: 0; transition: opacity 0.45s var(--ease-out), visibility 0s linear 0.45s; }
       .teaser__keep { white-space: nowrap; }
       .teaser__line.is-on { visibility: visible; opacity: 1; transition: opacity 0.45s var(--ease-out); }
@@ -98,7 +100,9 @@
       .launch__state:has(.launch__msg:empty) { padding: 0; border: 0; background: none; }
       .launch__state:has(.launch__msg:empty) .btn { margin-top: 0; }
       .pass .delegate__status { margin-top: 1rem; }
-      .launch__more { margin-top: 1.25rem; color: var(--ink-3); font-size: 1rem; }
+      .launch__more { margin-top: 1.25rem; color: var(--ink-2); font-size: 1.0625rem; }
+      .launch__more a { font-weight: 600; white-space: nowrap; }
+      .launch__more .teaser__line { align-self: start; }
       @media (max-width: 640px) {
         /* phones: logo and POOL on one line, no extra row above the board */
         .topbar .wrap { flex-direction: row; align-items: center; justify-content: space-between; padding-top: 0.75rem; padding-bottom: 0.75rem; }
@@ -171,7 +175,10 @@
                         <p class="pass__no">No sign-up. No email. No deposit.</p>
                         <p class="pass__safe">Your ADA stay in your wallet.</p>
                         </div>
-                        <p class="launch__more">More questions? Join our <a href="https://t.me/+VsBYn9B1fUDEqGQH" target="_blank" rel="noopener noreferrer">private Telegram group</a>.</p>
+                        <p class="launch__more">
+                            <span class="teaser__line is-on">Curious about what's coming? <a href="https://t.me/+VsBYn9B1fUDEqGQH" target="_blank" rel="noopener noreferrer" data-goatcounter-click="launch/telegram-ask" data-goatcounter-title="Launch: telegram (ask)">Ask us on Telegram <span aria-hidden="true">→</span></a></span>
+                            <span class="teaser__line">Want to know more? <a href="https://t.me/+VsBYn9B1fUDEqGQH" target="_blank" rel="noopener noreferrer" data-goatcounter-click="launch/telegram-join" data-goatcounter-title="Launch: telegram (join)">Join the private Telegram group <span aria-hidden="true">→</span></a></span>
+                        </p>
                     </div>
                 </div>
 
@@ -189,7 +196,7 @@
     <script src="/script.js?v=202612061900"></script>
     <script src="/lookup.js?v=202611301304"></script>
     <script src="/delegate.js?v=2"></script>
-    <script src="/launch/launch.js?v=8"></script>
+    <script src="/launch/launch.js?v=9"></script>
     <script data-goatcounter="https://staking.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

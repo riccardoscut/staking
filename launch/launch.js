@@ -56,14 +56,36 @@ const TEASER_QUESTIONS = [
       return line;
     });
     teaserQ.textContent = "";
-    teaserQ.classList.add("is-rotating");
     lines.forEach(l => teaserQ.appendChild(l));
+    rotate(teaserQ, lines, n);
+  }
+
+  // The Telegram line under the action: its two wordings (both in the static HTML) take
+  // turns the same way, starting from a different one on each visit
+  const more = document.querySelector(".launch__more");
+  if (more) {
+    const lines = [...more.querySelectorAll(".teaser__line")];
+    if (lines.length > 1) {
+      let n = 0;
+      try {
+        const last = parseInt(localStorage.getItem("sign-launch-more"), 10);
+        if (Number.isFinite(last)) n = (last + 1) % lines.length;
+        localStorage.setItem("sign-launch-more", String(n));
+      } catch (e) { /* no storage: start from the first one */ }
+      rotate(more, lines, n);
+    }
+  }
+
+  // One line at a time in the same spot (CSS grid): the block keeps the height of the
+  // longest line, so nothing below moves. Pauses while the pointer rests on it, and while
+  // the tab is hidden.
+  function rotate (box, lines, n) {
+    box.classList.add("is-rotating");
     const show = i => lines.forEach((l, j) => l.classList.toggle("is-on", j === i));
     show(n);
-    // pauses while the pointer rests on it, and while the tab is hidden
     let paused = false;
-    teaserQ.addEventListener("mouseenter", () => { paused = true; });
-    teaserQ.addEventListener("mouseleave", () => { paused = false; });
+    box.addEventListener("mouseenter", () => { paused = true; });
+    box.addEventListener("mouseleave", () => { paused = false; });
     setInterval(() => {
       if (paused || document.hidden) return;
       n = (n + 1) % lines.length;
